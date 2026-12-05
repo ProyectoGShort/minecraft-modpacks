@@ -2,6 +2,20 @@
 
 This repo uses [packwiz](https://packwiz.infra.link/) to keep the modpack as versioned TOML files and export a Modrinth `.mrpack`.
 
+## Modpacks
+
+<!-- BEGIN MODPACKS -->
+| Modpack | Carpeta | Version | Minecraft | Loader | Author |
+| --- | --- | --- | --- | --- | --- |
+| **Minecraft Aeronautics by PG** | `minecraft-aeronautics` | 1.0.0 | 1.21.1 | NeoForge 21.1.227 | Jesús de la Casa |
+| **Minecraft Como Chingan** | `minecraft-como-chingan` | 2.0.0 | 1.21.1 | NeoForge 21.1.233 | Jesús de la Casa |
+| **Minecraft Horizons** | `minecraft-horizons` | 1.0.0 | 1.20.1 | Forge 47.4.20 | Jesús de la Casa |
+| **Minecraft Horizons 2** | `minecraft-horizons-2` | 1.0.0 | 1.20.1 | Forge 47.4.22 | Losy |
+| **Minecraft Navidad 2026 Angelo** | `minecraft-navidad-2026-angelo` | 1.0.0 | 1.20.1 | Forge 47.4.22 | jdelacasapalomino |
+
+> Descarga: pestaña **Actions** → **Export Modrinth packs** → último run → **Artifacts** → `mrpack-<carpeta>`.
+<!-- END MODPACKS -->
+
 ## Naming conventions
 
 Pack folders and build filenames share one slug; the display `name` in `pack.toml` is separate (human-readable). Getting the slug wrong breaks CI export paths and server deployments.
@@ -23,6 +37,8 @@ Pack folders and build filenames share one slug; the display `name` in `pack.tom
 ```
 
 The GitHub Actions export workflow names builds from the **folder basename**, not from `pack.toml` `name`. Do not commit a `.mrpack` whose filename comes from the display name (e.g. `Horizons2-1.0.0.mrpack`); it must match `builds/<slug>-<version>.mrpack` and `builds/<slug>-latest.mrpack`.
+
+> **CI note:** the export workflow publishes each built `.mrpack` as a workflow **artifact** named `mrpack-<slug>`. It no longer commits `builds/` to the repository, so large packs (over GitHub's 100 MB file limit) no longer break the pipeline.
 
 ## Usage
 
