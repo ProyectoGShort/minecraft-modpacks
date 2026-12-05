@@ -481,9 +481,8 @@ hash = "c6adf4971951f1d3e2d90374c157ebae97e04ee75ab539207d57fa28b7934187"
 metafile = true
 
 [[files]]
-file = "mods/walkietalkie-proximity-radio-voice-chat.pw.toml"
-hash = "f7b25de1a213f6622830b7cc3b49f9abdcae9427db3975fe239fd9622ec14390"
-metafile = true
+file = "mods/walkietalkie-1.20.1-forge-1.0.0.jar"
+hash = "24ed03f2a5c4f48a9e6ad45caaac898898b4038b8a403dcc7858636261f0bebc"
 
 [[files]]
 file = "mods/xaeros-minimap.pw.toml"
