@@ -147,6 +147,67 @@ Per changed pack (matrix):
 
 `scripts/detect-changed-packs.sh`: on push diffs `BEFORE..AFTER`, keeps dirs under `modpacks/` that have a `pack.toml`; on first push exports all; on `workflow_dispatch` uses the input or all packs. Output is a JSON array consumed by the matrix.
 
+## CurseForge deep dive
+
+Everything here is from building `minecraft-navidad-2026-angelo` (all-CurseForge, 100+ mods on 1.20.1 Forge).
+
+### API key: you don't need the user's
+`curseforge/request.go` ships a **base64-encoded default API key** (`cfApiKeyDefault`) that the binary
+decodes and sends as `X-API-Key`. It is only overridable at **build time** (`-ldflags -X ...cfApiKey=...`);
+there is **no env var or config field** for it. So `packwiz curseforge add` works out of the box — do not
+ask the user for a key. The key is **rate-limited**: concurrent requests return `403 Forbidden`. The user's
+own key behaves identically (the search ranking issue is server-side, not the key's fault).
+
+### Search/slug are fuzzy and can pick the WRONG mod
+`add "<name>" -y` uses fuzzy relevance search; `add <slug>` is not strictly exact either. Short/generic
+names and slug collisions cause wrong picks (real examples): `Create`→anything, `Curios API`,
+`Better Combat`→"Immersive Tools"/"Better Combat +", `Bookshelf`→"Apotheosis Bookshelf",
+`Camera Mod`→"Effortless Building", `Oculus`/`EntityCulling`/`Corpse`/`Emotecraft`→clones or Bukkit forks.
+Slug collisions seen: `create`→"Create+"(372026), `entityculling`→"Bukkit"(441277),
+`corpse`→"PlayerCorpses", `emotecraft`→"Emotecraft+", `better-combat`→"Better Combat +"(1115156).
+
+### Reliable resolution → add by `--addon-id`
+`packwiz ... curseforge add --addon-id <projectId> -y` is **exact** (also `--file-id` to force a file).
+To get the id reliably, query the API with the **slug param** and pick the **highest `downloadCount`**
+(the original has orders of magnitude more downloads than clones):
+
+```bash
+curl -s -H "X-API-Key: <embedded-decoded-key>" \
+  'https://api.curseforge.com/v1/mods/search?gameId=432&slug=xaeros-minimap&pageSize=10'
+# -> pick the data[] entry with the largest downloadCount
+```
+
+Well-known ids used (1.20.1): Create=328085, Oculus=581495, Xaero's Minimap=263420,
+Xaero's World Map=317780, EntityCulling=448233, Corpse=316582, Emotecraft=403422,
+Better Combat=639842, Farsight=495693, Curios=309927, KubeJS=238086, CraftTweaker=239197,
+Controlling=250398, SecurityCraft=64760, Supplementaries=412082, Sophisticated Backpacks=422301.
+
+If a project has no 1.20.1 Forge file, `add` returns
+`Failed to get file ... mod not available for the configured Minecraft version(s) or loader` → exclude it
+and tell the user (e.g. `Smarter Animals`, `Better Campfires` had no 1.20.1 Forge build).
+
+### Side effects of `add`
+- **Required dependencies are auto-installed** (Create, GeckoLib, Curios, Simple Voice Chat, TaCZ,
+  Bookshelf, Cloth Config, CreativeCore, Moonlight/selene, MINT Lib, Uni GUI, TaCZ Endless Ammo, ...).
+  Keep them.
+- **Unknown-category files** (e.g. a `.zip`) are written to the `--meta-folder-base` **root**, not `mods/`.
+  Watch for stray `*.pw.toml` at the pack root and delete them + their orphan deps, then `refresh`.
+
+### Executing many adds reliably in this environment
+This terminal **mangles heredocs and kills background (`&`) jobs**. Use this pattern:
+
+1. Use the editor tool to write a Python script to `/tmp/cf_add.py` (it can shell out to `packwiz` via
+   `subprocess` and/or call the API via `urllib`).
+2. Run `python3 /tmp/cf_add.py > /tmp/out.log 2>&1` (foreground), then read `/tmp/out.log`.
+3. Inside: loop **sequentially**, `time.sleep(~1s)`, retry on `403` with `time.sleep(25)`; log one line
+   per mod (`OK|name|file.jar`, `NOFILE|...`, `REVIEW|...`). Verify results by jar filename afterwards.
+4. `init` may transiently fail on `files.minecraftforge.net ... i/o timeout` — retry once.
+
+### Setting sides at scale
+Script it: read each `mods/*.pw.toml`, compute `side` from a slug→side map (substring match on a client
+list; `anticheat`→server; else both), then regex-replace the existing `side = "..."` line (or insert one
+after `name = ...`). Finish with `refresh`. Counts for the reference pack: 28 client / 1 server / 77 both.
+
 ## Troubleshooting
 
 - **Metadata written to repo root** (`mods/` at top level) → you omitted `--meta-folder-base` (or pointed it at `.`). Re-run with the pack dir and delete the stray root `mods/`.

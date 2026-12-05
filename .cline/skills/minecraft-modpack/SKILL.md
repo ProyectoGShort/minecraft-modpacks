@@ -133,6 +133,60 @@ Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side
 - `version` is read from `pack.toml`; `slug` is the **folder basename**. So the folder slug and `version` drive artifact names — get them right and CI output is correct.
 - To ship a new build: bump `version` in `pack.toml` (and/or change files) and push to `main`. Do not edit `builds/` by hand.
 
+## Building a CurseForge pack (proven procedure)
+
+When every mod comes from CurseForge (like `minecraft-navidad-2026-angelo`), follow this. Detail and pitfalls in [docs/packwiz.md](docs/packwiz.md#curseforge-deep-dive).
+
+1. **init + pin version.** `packwiz init ... --modloader forge --forge-version <v>` then
+   `packwiz ... settings acceptable-versions <mc>`. If `init` fails with
+   `files.minecraftforge.net ... i/o timeout`, it is **transient** — just retry once.
+2. **Add mods SEQUENTIALLY with pauses.** `packwiz ... curseforge add "<name|slug>" -y`.
+   The packwiz binary ships a working **embedded CurseForge API key** — you do NOT need the
+   user's own key. **Never fire adds/searches concurrently**: it triggers `403 Forbidden`
+   (rate limit of the embedded key). One at a time with ~1s sleep; on 403 wait ~25s and retry.
+3. **Beware: CurseForge search AND slug lookup are fuzzy/degraded.** `add "<name>" -y` (and even
+   `add <slug>`) can silently pick the WRONG project for short/generic names
+   (e.g. `Create`, `Curios API`, `Better Combat`, `Bookshelf`, `Camera Mod`, `Oculus`,
+   `EntityCulling`, `Corpse`, `Emotecraft`, `Xaero's…`) and slug collisions exist
+   (`create`→"Create+", `oculus`→wrong, `entityculling`→"Bukkit", `better-combat`→"Better Combat +").
+   **Always add by exact project id** `--addon-id <id>` for those, or resolve the id first.
+4. **Resolving a reliable id:** query `GET https://api.curseforge.com/v1/mods/search?gameId=432&slug=<slug>`
+   (add `&pageSize=10`) and pick the result with the **highest `downloadCount`** (the original dwarfs
+   clones). For known classics use their well-known ids. If none match a 1.20.1 Forge build, `add`
+   returns `mod not available for the configured Minecraft version(s) or loader` → report/skip it.
+5. **Dependencies are auto-installed.** Adding a mod also adds its *required* CurseForge dependencies
+   (Create pulls Create; TaCZ addons pull TaCZ; AmbientSounds pulls CreativeCore; etc.). Keep them —
+   they are needed even if not in the user's list.
+6. **Clean up wrong/misplaced adds.** Zips and "category unknown" files are written to
+   `--meta-folder-base` **root** (e.g. a stray `*.pw.toml` at the pack root). Delete wrong `.pw.toml`
+   (mods + their now-orphan deps), then `refresh`. Watch for two projects sharing the same display name.
+7. **Assign sides** (see next section), then `refresh` and verify (see Finish checklist).
+
+Helper pattern that works well in this environment: write a small **Python script to `/tmp/*.py`**
+with the editor tool and run `python3 /tmp/x.py` (log to a file and read it). Avoid long shell
+**heredocs and background `&` jobs** — this terminal mangles heredocs and kills background jobs.
+
+## Sides (client / server / both)
+
+Set `side` per mod so dedicated servers don't load client-only code (and vice-versa). Criteria:
+
+- **`client`** — rendering/HUD/audio/accessibility/keybind/GUI/performance-of-client mods. Setting a
+  client-only mod to `both` can crash a dedicated server on startup.
+- **`server`** — anticheat, whitelist/login, map renderers, pure server-side economy/plugins.
+- **`both`** — libraries/APIs, content (blocks/items/mobs), world-gen, inventory/gameplay logic,
+  and anything that changes collision/slots/data (must exist on server and integrated server).
+
+Starter **client** set (safe defaults): `embeddium`, `oculus`, `entityculling`, `immediatelyfast`,
+`fancymenu`, `spiffyhud`, `ambientsounds`, `presence footsteps`, `not enough animations`, `inv move`,
+`controlling`, `searchables`, `colorblindness`, `disable f5`, `camera mod`, `farsight`,
+`better fps render distance`, `sodium options api`, `sodium/embeddium dynamic lights`,
+`xaero's minimap`, `xaero's world map`, `render distant players`, `smooth movement`, `melody`,
+`ambient environment`, `stellar view`, `chloride`, `accessible step`.
+**Server** example: `adm anticheat`. Everything else → `both`.
+
+Rule of thumb for unknowns: if it is purely visual/audio, choose `client`; if it alters world, items,
+inventory or gameplay rules, choose `both`. When in doubt for a library/API, `both`.
+
 ## Finish checklist
 
 1. Folder slug is kebab-case and matches `pack.toml` display `name`/`author` conventions.
@@ -141,6 +195,21 @@ Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side
 4. `packwiz ... list` shows the expected mods; sides are set where needed.
 5. `version` in `pack.toml` was bumped if this is a release.
 6. Left `builds/` to CI (or, if exporting locally, the filename matches `builds/<slug>-<version>.mrpack`).
+
+### Verifying the mod set (do this after bulk adds)
+
+- **Filename sanity:** for each `mods/*.pw.toml`, the `filename` jar must clearly correspond to the
+  mod (e.g. `bettercombat-forge-...`, `oculus-...`). A jar that doesn't match = **wrong project added**
+  (fuzzy search picked the wrong mod) → delete it and re-add by `--addon-id`.
+- **No generated-file collisions:** count `[[files]]` in `index.toml` and confirm it equals
+  `ls mods/*.pw.toml | wc -l`; `packwiz list` line count must match too.
+- **No duplicates:** collect `project-id` from every `mods/*.pw.toml`; there must be no repeated id.
+- **No stray root files:** `modpacks/<slug>/` should contain only `pack.toml`, `index.toml`, and
+  the content folders (`mods/`, `config/`, ...). Delete any `*.pw.toml` sitting at the pack root.
+- **Name-variant matching when checking "is X present?"**: compare against the real CurseForge names,
+  not the user's label. e.g. `1wholibs`→`onewholibs`, `AmbientSounds`→"AmbientSounds 6",
+  `GeckoLib 4`→"GeckoLib", `SDMCore`→"SDM Engine Core", `Timeless & Classics Guns: Zero`→TaCZ,
+  `Sodium Dynamic Lights`→"Sodium/Embeddium Dynamic Lights". Otherwise you'll falsely think many are missing.
 
 ## Deploying to a server
 
