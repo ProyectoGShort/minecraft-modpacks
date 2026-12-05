@@ -7,7 +7,7 @@ metafile = true
 
 [[files]]
 file = "mods/adm-anticheat.pw.toml"
-hash = "a09a7507ac3f23b8e92f435976ea59800558ef24c972f38a7df65dd80213bee5"
+hash = "76763bbb9c8ed00bcb5849e0f0e76162fcda292cc74a2c166296bab4332dd2cd"
 metafile = true
 
 [[files]]

@@ -1,6 +1,6 @@
 name = "ADM Anticheat"
 filename = "admanticheat-1.9.3-RELEASE.jar"
-side = "server"
+side = "both"
 
 [download]
 hash-format = "sha1"
