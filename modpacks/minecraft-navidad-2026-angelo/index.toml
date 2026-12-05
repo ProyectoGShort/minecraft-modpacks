@@ -62,7 +62,7 @@ metafile = true
 
 [[files]]
 file = "mods/camera-mod.pw.toml"
-hash = "5ec12b0d9bffad74891bbfd36c2463ce3a66fcae594d985a008ec46856de32ff"
+hash = "605d1f1ae3de3633229406d58ebff0fc51b159a9d6107cdf30a48d80ad9746b2"
 metafile = true
 
 [[files]]
@@ -82,7 +82,7 @@ metafile = true
 
 [[files]]
 file = "mods/colorblindness.pw.toml"
-hash = "c85dfa00ab84eaf98f8df23870881be845d3ca1adf327d4ff8d1ba5655fc378b"
+hash = "a0c52d143f0b51ccea4462dcb937645621f0b63e78cd8b09d88a625c6b98a137"
 metafile = true
 
 [[files]]
