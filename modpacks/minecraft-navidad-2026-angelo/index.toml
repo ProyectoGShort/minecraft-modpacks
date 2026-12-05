@@ -26,11 +26,6 @@ hash = "32cf4b9e9f90cb1ccdba20ff12179efa05f86b03de7f9ad59f8a99aad4ea4488"
 metafile = true
 
 [[files]]
-file = "mods/another-flashlight-mod.pw.toml"
-hash = "bec75e02c1dd2f4df166d6b02b895c06c76c7a80c50cfa534d28946f2d7b204c"
-metafile = true
-
-[[files]]
 file = "mods/apocalypse-now.pw.toml"
 hash = "f350450dea8d1dba6c84604529d2aef31dbb0812c06148733d7e22de05cef0b8"
 metafile = true
@@ -136,11 +131,6 @@ hash = "55d77d596c2d805f28b47ea53725ccaa220d2857177cad3909e48d8c12b2a2cb"
 metafile = true
 
 [[files]]
-file = "mods/disable-f5.pw.toml"
-hash = "62aa834e1fd13fe79f34c5d73ec59c6b5558f1f4f849ee82d96be7d64950660b"
-metafile = true
-
-[[files]]
 file = "mods/doomsday-decoration.pw.toml"
 hash = "95daf8926051d9c23e6f60db0471cd9739cdca2199aaa6591bb2696421c50d44"
 metafile = true
@@ -158,11 +148,6 @@ metafile = true
 [[files]]
 file = "mods/emotecraft-forge.pw.toml"
 hash = "bb5b3abe0f187ccde0bbbdbad7dcbc9ff513c8ce0d8770deee7fa3fe7fa5e08c"
-metafile = true
-
-[[files]]
-file = "mods/entityculling.pw.toml"
-hash = "b244849c0635a722f067940381bd5d515bed8b003ee10d28122d784160764b78"
 metafile = true
 
 [[files]]
@@ -306,11 +291,6 @@ hash = "a79b64455bafd3e62d4274e2fc6d56c5b0acb451824170cd2a33a06408cec277"
 metafile = true
 
 [[files]]
-file = "mods/not-enough-animations.pw.toml"
-hash = "e7ee5d917a1c22c2954086ddbcb5c664d3f530575e9901ef716e2dc07437c7c2"
-metafile = true
-
-[[files]]
 file = "mods/oculus.pw.toml"
 hash = "200f79b635a087841698c85ac7028f0a1fac2cc4ffae1d59ff3f07a94abfe70e"
 metafile = true
@@ -333,11 +313,6 @@ metafile = true
 [[files]]
 file = "mods/presence-footsteps-forge.pw.toml"
 hash = "7cc7116fee8b525e93630dc9a4d79b5a6f0ae07434cad71280fad75224442502"
-metafile = true
-
-[[files]]
-file = "mods/recased.pw.toml"
-hash = "48b35f964b57f45d755d0cf2ea3f80d28924015143224f9f16e4875b589e1091"
 metafile = true
 
 [[files]]
@@ -493,11 +468,6 @@ metafile = true
 [[files]]
 file = "mods/tinyinv.pw.toml"
 hash = "ee6278090ad65f0d23ecefad38d90135e6f8784f9abd5ce12c2a06ac8c8c6512"
-metafile = true
-
-[[files]]
-file = "mods/trydeas-meleez.pw.toml"
-hash = "b1fc15c4cde00482cf5d94569be5a31cd27bd35f6ee26fa5aaaf29dec4407a0c"
 metafile = true
 
 [[files]]
