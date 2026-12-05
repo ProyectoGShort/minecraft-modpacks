@@ -7,13 +7,13 @@ This repo uses [packwiz](https://packwiz.infra.link/) to keep the modpack as ver
 <!-- BEGIN MODPACKS -->
 | Modpack | Carpeta | Version | Minecraft | Loader | Author | Descarga |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Minecraft Aeronautics by PG** | `minecraft-aeronautics` | 1.0.0 | 1.21.1 | NeoForge 21.1.227 | Jesús de la Casa | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/download/minecraft-aeronautics-v1.0.0/minecraft-aeronautics-1.0.0.mrpack) |
-| **Minecraft Como Chingan** | `minecraft-como-chingan` | 2.0.0 | 1.21.1 | NeoForge 21.1.233 | Jesús de la Casa | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/download/minecraft-como-chingan-v2.0.0/minecraft-como-chingan-2.0.0.mrpack) |
-| **Minecraft Horizons** | `minecraft-horizons` | 1.0.0 | 1.20.1 | Forge 47.4.20 | Jesús de la Casa | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/download/minecraft-horizons-v1.0.0/minecraft-horizons-1.0.0.mrpack) |
-| **Minecraft Horizons 2** | `minecraft-horizons-2` | 1.0.0 | 1.20.1 | Forge 47.4.22 | Losy | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/download/minecraft-horizons-2-v1.0.0/minecraft-horizons-2-1.0.0.mrpack) |
-| **Minecraft Navidad 2026 Angelo** | `minecraft-navidad-2026-angelo` | 1.0.0 | 1.20.1 | Forge 47.4.22 | jdelacasapalomino | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/download/minecraft-navidad-2026-angelo-v1.0.0/minecraft-navidad-2026-angelo-1.0.0.mrpack) |
+| **Minecraft Aeronautics by PG** | `minecraft-aeronautics` | 1.0.0 | 1.21.1 | NeoForge 21.1.227 | Jesús de la Casa | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/latest/download/minecraft-aeronautics-1.0.0.mrpack) |
+| **Minecraft Como Chingan** | `minecraft-como-chingan` | 2.0.0 | 1.21.1 | NeoForge 21.1.233 | Jesús de la Casa | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/latest/download/minecraft-como-chingan-2.0.0.mrpack) |
+| **Minecraft Horizons** | `minecraft-horizons` | 1.0.0 | 1.20.1 | Forge 47.4.20 | Jesús de la Casa | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/latest/download/minecraft-horizons-1.0.0.mrpack) |
+| **Minecraft Horizons 2** | `minecraft-horizons-2` | 1.0.0 | 1.20.1 | Forge 47.4.22 | Losy | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/latest/download/minecraft-horizons-2-1.0.0.mrpack) |
+| **Minecraft Navidad 2026 Angelo** | `minecraft-navidad-2026-angelo` | 1.0.0 | 1.20.1 | Forge 47.4.22 | jdelacasapalomino | [.mrpack](https://github.com/ProyectoGShort/minecraft-modpacks/releases/latest/download/minecraft-navidad-2026-angelo-1.0.0.mrpack) |
 
-> Cada **.mrpack** se publica como asset de GitHub Releases: haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad).
+> Cada **.mrpack** se publica como asset del **único** GitHub Release (tag modpacks-latest): haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad).
 <!-- END MODPACKS -->
 
 ## Naming conventions
@@ -38,7 +38,7 @@ Pack folders and build filenames share one slug; the display `name` in `pack.tom
 
 The GitHub Actions export workflow names builds from the **folder basename**, not from `pack.toml` `name`. Do not commit a `.mrpack` whose filename comes from the display name (e.g. `Horizons2-1.0.0.mrpack`); it must match `builds/<slug>-<version>.mrpack` and `builds/<slug>-latest.mrpack`.
 
-> **CI note:** the export workflow publishes each built `.mrpack` as an asset of a **GitHub Release** (tag `<slug>-v<version>`), linked from the [Modpacks](#modpacks) table above. It never commits `builds/` to the repository, so large packs (over GitHub's 100 MB file limit) no longer break the pipeline.
+> **CI note:** the export workflow builds every pack in parallel and publishes all `.mrpack` files as assets of a **single GitHub Release** (tag `modpacks-latest`), linked from the [Modpacks](#modpacks) table above. It never commits `builds/` to the repository, so large packs (over GitHub's 100 MB file limit) no longer break the pipeline.
 
 ## Usage
 

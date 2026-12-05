@@ -63,12 +63,12 @@ escape_cell() {
     printf '%s' "$1" | sed 's/|/\\|/g'
 }
 
-# Direct download URL for the .mrpack published as a GitHub Release asset.
-# Tag = <slug>-v<version>, asset = <slug>-<version>.mrpack.
+# Direct download URL for the .mrpack published as an asset of the single
+# "latest" GitHub Release. Asset = <slug>-<version>.mrpack.
 release_url() {
     local slug="$1" version="$2"
-    printf 'https://github.com/%s/releases/download/%s-v%s/%s-%s.mrpack' \
-        "$REPO_SLUG" "$slug" "$version" "$slug" "$version"
+    printf 'https://github.com/%s/releases/latest/download/%s-%s.mrpack' \
+        "$REPO_SLUG" "$slug" "$version"
 }
 
 build_row() {
@@ -115,7 +115,7 @@ PACK_COUNT=${#PACK_DIRS[@]}
         build_row "$pack_dir/pack.toml"
     done
     printf '\n'
-    printf '%s\n' "> Cada **.mrpack** se publica como asset de GitHub Releases: haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad)."
+    printf '%s\n' "> Cada **.mrpack** se publica como asset del **único** GitHub Release (tag modpacks-latest): haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad)."
     printf '%s\n' "$END_MARKER"
 } > "$WORKDIR/block"
 

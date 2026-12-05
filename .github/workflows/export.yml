@@ -7,42 +7,40 @@ on:
     paths:
       - "modpacks/**"
   workflow_dispatch:
-    inputs:
-      pack:
-        description: "Pack name inside modpacks/ to export (leave empty to export all)"
-        required: false
-        default: ""
 
 permissions:
   contents: write
 
+concurrency:
+  group: export-packs
+  cancel-in-progress: false
+
 jobs:
-  detect:
+  list:
     runs-on: ubuntu-latest
     outputs:
-      packs: ${{ steps.find.outputs.packs }}
+      packs: ${{ steps.all.outputs.packs }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Detect changed packs
-        id: find
-        env:
-          EVENT: ${{ github.event_name }}
-          INPUT_PACK: ${{ inputs.pack && format('modpacks/{0}', inputs.pack) || '' }}
-          BEFORE: ${{ github.event.before }}
-          AFTER: ${{ github.sha }}
-        run: bash scripts/detect-changed-packs.sh
+      - name: List all packs
+        id: all
+        run: |
+          packs=""
+          while IFS= read -r dir; do
+            [ -f "$dir/pack.toml" ] || continue
+            packs="${packs:+$packs,}\"$dir\""
+          done < <(find modpacks -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
+          echo "packs=[$packs]" >> "$GITHUB_OUTPUT"
 
   export:
-    needs: detect
-    if: ${{ needs.detect.outputs.packs != '[]' && needs.detect.outputs.packs != '' }}
+    needs: list
+    if: ${{ needs.list.outputs.packs != '[]' && needs.list.outputs.packs != '' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        pack: ${{ fromJson(needs.detect.outputs.packs) }}
+        pack: ${{ fromJson(needs.list.outputs.packs) }}
       fail-fast: false
 
     steps:
@@ -64,7 +62,6 @@ jobs:
           NAME=$(basename "${{ matrix.pack }}")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "versioned=builds/${NAME}-${VERSION}.mrpack" >> "$GITHUB_OUTPUT"
-          echo "latest=builds/${NAME}-latest.mrpack" >> "$GITHUB_OUTPUT"
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Export .mrpack
@@ -79,21 +76,43 @@ jobs:
             --meta-folder-base "${{ matrix.pack }}" \
             -o "${{ steps.meta.outputs.versioned }}"
 
-      - name: Publish .mrpack to GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="${{ steps.meta.outputs.name }}-v${{ steps.meta.outputs.version }}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "${{ steps.meta.outputs.name }} v${{ steps.meta.outputs.version }}" --notes "Automated export from packwiz."
-          fi
-          gh release upload "$TAG" "${{ steps.meta.outputs.versioned }}" --clobber
+      - name: Upload .mrpack (transport to publish job)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrpack-${{ steps.meta.outputs.name }}
+          path: ${{ steps.meta.outputs.versioned }}
+          if-no-files-found: error
 
-  readme:
+  publish:
+    needs: export
+    if: ${{ needs.export.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Download all .mrpack artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: builds
+          merge-multiple: true
+
+      - name: Publish single release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          files=(builds/*.mrpack)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No .mrpack files were produced" >&2
+            exit 1
+          fi
+          ls -l "${files[@]}"
+          gh release delete modpacks-latest -R "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create modpacks-latest -R "$GITHUB_REPOSITORY" \
+            --title "All modpacks ($(date -u +%F))" \
+            --notes "Automatic export of every pack. Download the .mrpack you need from the assets below." \
+            "${files[@]}"
 
       - name: Update README modpack list
         run: bash scripts/update-readme-packs.sh
