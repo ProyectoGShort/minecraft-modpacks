@@ -79,12 +79,15 @@ jobs:
             --meta-folder-base "${{ matrix.pack }}" \
             -o "${{ steps.meta.outputs.versioned }}"
 
-      - name: Upload .mrpack as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: mrpack-${{ steps.meta.outputs.name }}
-          path: ${{ steps.meta.outputs.versioned }}
-          if-no-files-found: error
+      - name: Publish .mrpack to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.name }}-v${{ steps.meta.outputs.version }}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "${{ steps.meta.outputs.name }} v${{ steps.meta.outputs.version }}" --notes "Automated export from packwiz."
+          fi
+          gh release upload "$TAG" "${{ steps.meta.outputs.versioned }}" --clobber
 
   readme:
     runs-on: ubuntu-latest

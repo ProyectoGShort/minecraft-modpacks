@@ -17,6 +17,19 @@ README="$REPO_ROOT/README.md"
 BEGIN_MARKER="<!-- BEGIN MODPACKS -->"
 END_MARKER="<!-- END MODPACKS -->"
 
+# "owner/repo" used to build GitHub Release download links. Derived from the
+# origin remote so it works both locally and in CI (override with REPO_SLUG).
+repo_slug() {
+    local url
+    url=$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null || true)
+    url=${url%.git}
+    [ -n "$url" ] || return 0
+    printf '%s' "$url" | sed -E 's#^.*[:/]([^/]+/[^/]+)$#\1#'
+}
+
+REPO_SLUG=${REPO_SLUG:-$(repo_slug)}
+[ -n "$REPO_SLUG" ] || REPO_SLUG="ProyectoGShort/minecraft-modpacks"
+
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
 
@@ -50,9 +63,17 @@ escape_cell() {
     printf '%s' "$1" | sed 's/|/\\|/g'
 }
 
+# Direct download URL for the .mrpack published as a GitHub Release asset.
+# Tag = <slug>-v<version>, asset = <slug>-<version>.mrpack.
+release_url() {
+    local slug="$1" version="$2"
+    printf 'https://github.com/%s/releases/download/%s-v%s/%s-%s.mrpack' \
+        "$REPO_SLUG" "$slug" "$version" "$slug" "$version"
+}
+
 build_row() {
     local pack_toml="$1"
-    local slug name version minecraft loader author
+    local slug name version minecraft loader author download
     slug=$(basename "$(dirname "$pack_toml")")
     name=$(toml_string "$pack_toml" name)
     version=$(toml_string "$pack_toml" version)
@@ -60,16 +81,22 @@ build_row() {
     loader=$(loader_label "$pack_toml")
     author=$(toml_string "$pack_toml" author)
     [ -n "$name" ] || name="$slug"
-    [ -n "$version" ] || version='-'
     [ -n "$minecraft" ] || minecraft='-'
     [ -n "$author" ] || author='-'
-    printf '| **%s** | `%s` | %s | %s | %s | %s |\n' \
+    if [ -n "$version" ]; then
+        download="[.mrpack]($(release_url "$slug" "$version"))"
+    else
+        version='-'
+        download='-'
+    fi
+    printf '| **%s** | `%s` | %s | %s | %s | %s | %s |\n' \
         "$(escape_cell "$name")" \
         "$(escape_cell "$slug")" \
         "$(escape_cell "$version")" \
         "$(escape_cell "$minecraft")" \
         "$(escape_cell "$loader")" \
-        "$(escape_cell "$author")"
+        "$(escape_cell "$author")" \
+        "$download"
 }
 
 # Collect pack directories sorted by slug (deterministic across platforms).
@@ -82,13 +109,13 @@ PACK_COUNT=${#PACK_DIRS[@]}
 # Build the marker-delimited block (LF line endings).
 {
     printf '%s\n' "$BEGIN_MARKER"
-    printf '%s\n' "| Modpack | Carpeta | Version | Minecraft | Loader | Author |"
-    printf '%s\n' "| --- | --- | --- | --- | --- | --- |"
+    printf '%s\n' "| Modpack | Carpeta | Version | Minecraft | Loader | Author | Descarga |"
+    printf '%s\n' "| --- | --- | --- | --- | --- | --- | --- |"
     for pack_dir in "${PACK_DIRS[@]}"; do
         build_row "$pack_dir/pack.toml"
     done
     printf '\n'
-    printf '%s\n' "> Descarga: pestaña **Actions** → **Export Modrinth packs** → último run → **Artifacts** → \`mrpack-<carpeta>\`."
+    printf '%s\n' "> Cada **.mrpack** se publica como asset de GitHub Releases: haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad)."
     printf '%s\n' "$END_MARKER"
 } > "$WORKDIR/block"
 
