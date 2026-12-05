@@ -266,11 +266,6 @@ hash = "bd3c33d8127a98cc2f1cc826ea3baedcbc3bcc15b6713dba7c3f1ccfd1c063e8"
 metafile = true
 
 [[files]]
-file = "mods/mm-modern-mayhem.pw.toml"
-hash = "a9835b61d6652d54c520b3b6201fb6d4725a2ed4ccc76b58aa58866582dacb72"
-metafile = true
-
-[[files]]
 file = "mods/modernfix.pw.toml"
 hash = "9e8fba78a17a6da29b34fd576270a305edf567a0b8de316e27d0157add52ac99"
 metafile = true
