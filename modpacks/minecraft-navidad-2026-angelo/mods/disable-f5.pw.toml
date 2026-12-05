@@ -1,0 +1,13 @@
+name = "Disable F5"
+filename = "disablef5-1.2.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "f3ca3d2d6b2cb2d8ad0bd288669a4e5fedc703b4"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6916173
+project-id = 1276898

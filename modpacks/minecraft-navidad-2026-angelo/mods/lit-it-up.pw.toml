@@ -1,0 +1,13 @@
+name = "Lit it Up"
+filename = "lititup-1.20.1-4.26.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "4c46c8bb636b35020207e0d5c571dc3a9f94e442"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8529627
+project-id = 916334

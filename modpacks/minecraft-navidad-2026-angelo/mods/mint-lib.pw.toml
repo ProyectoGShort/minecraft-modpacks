@@ -1,0 +1,13 @@
+name = "MINT Lib"
+filename = "mint_lib-0.5.2-1.20.1-forge.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "6e102b848e13fe053c87c00b55d32ce8768fbcc6"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9361399
+project-id = 1218329

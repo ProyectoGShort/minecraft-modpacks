@@ -1,0 +1,13 @@
+name = "Limit Mob Spawn"
+filename = "LimitMobSpawn-20.1.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "6fe5ed210360fedb2bddf8820f954087b6cd93a4"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 5272051
+project-id = 449932

@@ -1,0 +1,13 @@
+name = "No Hurt Flash (Reforged)"
+filename = "nohurtflash-1.20.1-0.1.2.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "b347da1c990d7f799ed870e735a6484da9f87b3e"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8160026
+project-id = 1364173

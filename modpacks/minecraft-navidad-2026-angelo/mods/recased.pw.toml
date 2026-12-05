@@ -1,0 +1,13 @@
+name = "ReCased"
+filename = "recased-2.3.0-1.20.1-forge.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "b74e9af2a06d29306c1ec623bbe2349e8d88a02e"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9323911
+project-id = 1052231

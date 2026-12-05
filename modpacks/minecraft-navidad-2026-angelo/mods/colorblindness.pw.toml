@@ -1,0 +1,13 @@
+name = "ColorBlindness"
+filename = "colorblindness-1.20.1-2.1.0.2.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "7d66a2c7149bc40f34c358ff65f39ba77c7632a8"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7383734
+project-id = 606170

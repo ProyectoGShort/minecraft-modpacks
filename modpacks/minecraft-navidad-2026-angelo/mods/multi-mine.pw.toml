@@ -1,0 +1,13 @@
+name = "Multi Mine"
+filename = "multimine-1.20.1.5.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "3c9e5e76e4d23324476eea19b3287177de05790a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9700817
+project-id = 227887

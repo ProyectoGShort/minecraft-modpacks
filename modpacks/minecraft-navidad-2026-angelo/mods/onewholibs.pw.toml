@@ -1,0 +1,13 @@
+name = "onewholibs"
+filename = "onewholibs-forge-1.20.1-2.4.20.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "0c2e609c51e3955837276011571bc0bf51a3c69a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8251097
+project-id = 1084895

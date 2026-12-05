@@ -1,0 +1,13 @@
+name = "Create: Schematic Checker"
+filename = "CreateSchematicChecker-3.30.63-6.0-forge-1.20.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "4104b02f8d1b9e68002015e3e6969e3d49da0497"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9765446
+project-id = 1357430

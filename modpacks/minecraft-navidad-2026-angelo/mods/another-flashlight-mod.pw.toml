@@ -1,0 +1,13 @@
+name = "Another Flashlight Mod"
+filename = "Another Flashlight Mod 1.1.0 [Forge 1.20.1].jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "9833d988a23ac645537377a0f041188a3366c538"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6555335
+project-id = 1212541

@@ -1,0 +1,13 @@
+name = "Simple Voice Distance"
+filename = "simplevoicedistance-2.0-forge1.20.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "33b98ab9c43a70f5f8d30ce84b9a98af58937078"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9208488
+project-id = 1285917

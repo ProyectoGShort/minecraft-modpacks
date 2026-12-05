@@ -1,0 +1,16 @@
+name = "Minecraft Navidad 2026 Angelo"
+author = "jdelacasapalomino"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "fb723915878e1086858deee16e3bd3b434e984d6145b8cb2b54ceb94243eaa34"
+
+[versions]
+forge = "47.4.22"
+minecraft = "1.20.1"
+
+[options]
+acceptable-game-versions = ["1.20.1"]

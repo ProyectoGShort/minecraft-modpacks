@@ -1,0 +1,13 @@
+name = "SDM Engine Core"
+filename = "sdmcore-forge-2001.4.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "0ce8a9ea1fff19d4f13e578ff3948df170d526d5"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7090174
+project-id = 964997

@@ -1,0 +1,13 @@
+name = "Accessible Step"
+filename = "accessible-step-forge-mc1.20.1-2.4.0+1.20.1.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "4b51a86eb360070b47445b2070263be4c207e9db"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8976328
+project-id = 1044724

@@ -1,0 +1,13 @@
+name = "SDM Shop 2"
+filename = "sdmshop-forge-1.2.0-beta.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "2b6a5d43fbb5de0f707e590e50d8713b24f200a2"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9454692
+project-id = 1640442

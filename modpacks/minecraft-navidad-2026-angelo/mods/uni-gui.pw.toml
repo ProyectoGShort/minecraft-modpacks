@@ -1,0 +1,13 @@
+name = "Uni GUI"
+filename = "unigui-forge-1.20.1-1.7.3.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "2efe623822e9e9a76d1f6a1d4f0f21e8c2b7e6e8"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10035183
+project-id = 1649763

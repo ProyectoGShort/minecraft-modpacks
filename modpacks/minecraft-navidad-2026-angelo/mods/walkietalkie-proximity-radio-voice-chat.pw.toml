@@ -1,0 +1,13 @@
+name = "WalkieTalkie – Proximity & Radio Voice Chat"
+filename = "walkietalkie-1.20.1-forge-1.0.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "ed036c344a989501f48effd36b3525a7969dd8b6"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9918631
+project-id = 1840802

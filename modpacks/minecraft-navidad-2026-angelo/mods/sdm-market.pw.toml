@@ -1,0 +1,13 @@
+name = "SDM Market (Forge/Fabric) (Legacy)"
+filename = "SDMMarket-forge-6.4.2.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "816b360664ea509a324c18ec02d2eaaa502e5ad7"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7389795
+project-id = 1061821

@@ -1,0 +1,13 @@
+name = "Render Distant Players"
+filename = "distant_players-forge-1.20.1-0.4.5.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "59b5c446962b03cd2f8c6e701413d1740209aaa8"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8251139
+project-id = 1246464

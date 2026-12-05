@@ -1,0 +1,13 @@
+name = "Smooth Movement"
+filename = "smoothmovement-1.20.1-3.3.jar"
+side = "client"
+
+[download]
+hash-format = "sha1"
+hash = "cd608809ebee3c9a10b496b38a1fd73acd9ae157"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9945962
+project-id = 852498

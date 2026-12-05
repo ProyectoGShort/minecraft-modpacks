@@ -1,0 +1,13 @@
+name = "No Poof"
+filename = "nopoof-1.20.1-1.0.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "0cf36bb6324c877cd221cbd6785a1cd626233ad4"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 6254342
+project-id = 1211375

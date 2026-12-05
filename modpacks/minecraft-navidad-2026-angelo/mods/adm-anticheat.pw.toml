@@ -1,0 +1,13 @@
+name = "ADM Anticheat"
+filename = "admanticheat-1.9.3-RELEASE.jar"
+side = "server"
+
+[download]
+hash-format = "sha1"
+hash = "a4767c788ae270f2641d33568c3ff0bd614e7f88"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 7185307
+project-id = 1272330
