@@ -1,0 +1,150 @@
+---
+name: minecraft-modpack
+description: Create, edit, and export Minecraft modpacks in this repo using packwiz. Use when adding a new modpack, adding/removing/updating mods, configuring client/server sides, editing config files, running packwiz commands, or fixing hashes/index.toml and the auto-export pipeline in modpacks/ and builds/.
+---
+
+# Minecraft modpack (packwiz)
+
+This repo stores each modpack as versioned packwiz TOML files under `modpacks/`.
+The GitHub Actions pipeline exports a Modrinth `.mrpack` into `builds/` automatically — **never hand-craft or hand-commit builds**; let CI generate them.
+
+Key rules before touching anything:
+
+- **One pack = one folder** `modpacks/minecraft-<slug>/` (kebab-case: lowercase, words/numbers separated by `-`). Never camelCase, glued numbers, or underscores.
+- The display `name = "..."` in `pack.toml` is human-readable (spaces, `Minecraft …` prefix). It is **not** the folder slug.
+- `author` = the user's nickname.
+- Build artifacts are named from the **folder basename** by CI: `builds/<slug>-<version>.mrpack` and `builds/<slug>-latest.mrpack`.
+- Run packwiz **from the repo root** and **always pass both** `--pack-file` and `--meta-folder-base` (see below). Omitting `--meta-folder-base` writes new `mods/*.pw.toml` at the repo root — a very common mistake.
+
+Full command reference, TOML field reference, and troubleshooting live in [docs/packwiz.md](docs/packwiz.md). Templates: [templates/pack.toml](templates/pack.toml), [templates/mod.pw.toml](templates/mod.pw.toml).
+
+## The packwiz binary
+
+- In this repo the bundled binary is `./tools/packwiz.exe` — **Windows / PowerShell** (per README, run `pwsh`/PowerShell from the repo root).
+- On macOS/Linux use packwiz installed via `go install github.com/packwiz/packwiz@latest` (that is exactly what CI does) and call it as `packwiz`. The bundled `.exe` will **not** run on macOS/Linux.
+
+The command shapes below are shown for the POSIX `packwiz` binary; on Windows replace `packwiz` with `& .\tools\packwiz.exe` and use PowerShell backtick line-continuation instead of `\`.
+
+## Mental model
+
+| Path inside a pack | Purpose |
+|--------------------|---------|
+| `pack.toml` | Pack name/author/version, Minecraft + loader versions, and the hash of `index.toml` |
+| `index.toml` | Every file in the pack with its hash (`metafile = true` for `.pw.toml`) — maintained by packwiz `refresh`, do not hand-edit |
+| `mods/*.pw.toml` | Per-mod metadata: download URL, sha512, and Modrinth update id |
+| `config/`, `resourcepacks/`, `shaderpacks/`, `options.txt`, ... | Actual override files that ship into `overrides/` in the `.mrpack` |
+| `pack.toml` `[versions]` | `minecraft`, plus exactly one loader key (`neoforge` / `forge` / `fabric` / `quilt`) |
+
+Packwiz keeps a chain of hashes: files → `index.toml` → `pack.toml [index].hash`. Editing `mods/`, `config/`, etc. requires a **`refresh`** to re-index. **Hashes can differ between operating systems** (line endings); this is expected and safe — the CI build runs `refresh` and standardizes everything, so don't fight a hash diff on its own. `.gitattributes` (`* -text`) reduces line-ending churn, but the pipeline is the source of truth.
+
+## Core workflow
+
+Set the pack path once (POSIX example):
+
+```bash
+pack="modpacks/minecraft-horizons-2"
+# base shape used by every command:
+#   packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" <command> [args...]
+```
+
+### 1. Initialize a new pack
+Pick the kebab-case folder slug first, then run `init` **inside** the pack folder (packwiz writes `pack.toml`/`index.toml` to the current dir):
+
+```bash
+mkdir -p modpacks/minecraft-horizons-2
+pushd modpacks/minecraft-horizons-2
+packwiz init \
+  --name "Minecraft Horizons 2" \
+  --author "YourNickname" \
+  --version "1.0.0" \
+  --mc-version "1.21.1" \
+  --modloader neoforge \
+  --neoforge-version "21.1.227"
+popd
+```
+
+Swap `neoforge` for `forge`/`fabric`/`quilt` and use the matching version flag (`--forge-version`, `--fabric-version`, `--quilt-version`).
+
+### 2. Add a mod from Modrinth
+
+```bash
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" \
+  modrinth add "<Modrinth URL | slug | search term>"
+```
+
+This creates `mods/<mod>.pw.toml` with the exact version, URL, and hash, plus `[update.modrinth]` so `update` works later. Prefer adding by Modrinth URL/slug for reproducible pinned versions.
+
+### 3. Set client-only / server-only / both
+There is **no `--side` flag on `add`**. Edit the generated `mods/<mod>.pw.toml` and add a top-level key:
+
+```toml
+side = "client"   # client only (skipped on servers)
+side = "server"   # server only
+side = "both"     # both sides (also the implicit default)
+```
+
+Then re-index:
+
+```bash
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" refresh
+```
+
+### 4. Add / remove / edit config or override files
+1. Create/edit/delete files under `$pack/config/` (or `resourcepacks/`, `shaderpacks/`, etc.).
+2. Regenerate the index:
+
+```bash
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" refresh
+```
+
+### 5. List installed mods
+
+```bash
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" list
+```
+
+### 6. Update mods
+
+```bash
+# all updatable mods
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" update
+# a single mod by metadata name (the .pw.toml filename without ".pw.toml")
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" update <metadata-name>
+```
+
+### 7. Export locally (optional — CI does this too)
+
+```bash
+# slug = folder basename; version = the value in pack.toml. Example for horizons-2 / 1.0.0:
+packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" \
+  modrinth export -o "builds/minecraft-horizons-2-1.0.0.mrpack"
+```
+
+Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side` becomes the manifest `env` field. **Normally you do not commit builds manually** — the pipeline commits them.
+
+## The auto-export pipeline (builds/)
+
+- Workflow: `.github/workflows/export.yml`. Triggers on **push to `main` touching `modpacks/**`** (or manual `workflow_dispatch`, optionally per pack).
+- `scripts/detect-changed-packs.sh` computes which pack dirs changed, then a matrix job per pack:
+  1. `go install github.com/packwiz/packwiz@latest`
+  2. `packwiz refresh` then `packwiz modrinth export` into `builds/<slug>-<version>.mrpack`
+  3. copies it to `builds/<slug>-latest.mrpack`
+  4. commits both back with `chore: export <pack> v<version> [skip ci]`.
+- `version` is read from `pack.toml`; `slug` is the **folder basename**. So the folder slug and `version` drive artifact names — get them right and CI output is correct.
+- To ship a new build: bump `version` in `pack.toml` (and/or change files) and push to `main`. Do not edit `builds/` by hand.
+
+## Finish checklist
+
+1. Folder slug is kebab-case and matches `pack.toml` display `name`/`author` conventions.
+2. New/changed metadata was created under the pack folder (both `--pack-file` **and** `--meta-folder-base` were passed) — no stray `mods/` at the repo root.
+3. `packwiz ... refresh` was run after editing files/sides/config, so `index.toml` and `pack.toml [index].hash` are consistent.
+4. `packwiz ... list` shows the expected mods; sides are set where needed.
+5. `version` in `pack.toml` was bumped if this is a release.
+6. Left `builds/` to CI (or, if exporting locally, the filename matches `builds/<slug>-<version>.mrpack`).
+
+## Deploying to a server
+
+Servers use itzg/docker-minecraft-server with the `.mrpack`. Known temporary bug: after updating the `.mrpack` the server does **not** auto-pick up the new version — delete the old mrpack from the server data dir and restart the container for a clean reinstall.
+
+For full TOML field docs, every packwiz subcommand, side/hash details, and troubleshooting, read [docs/packwiz.md](docs/packwiz.md).
+

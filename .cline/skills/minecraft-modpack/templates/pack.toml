@@ -1,0 +1,20 @@
+# Template pack.toml — copy to modpacks/minecraft-<slug>/pack.toml
+# `name` is the human display name (NOT the folder slug). `author` = your nickname.
+# Fill [index].hash by running `packwiz ... refresh` — do not set it by hand.
+name = "Minecraft <Display Name>"
+author = "YourNickname"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = ""
+
+[versions]
+minecraft = "1.21.1"
+# Keep exactly ONE loader line matching `packwiz init --modloader`:
+neoforge = "21.1.227"
+# forge = "47.4.22"
+# fabric = "0.16.9"
+# quilt = "0.27.0"
