@@ -1,9 +1,8 @@
 hash-format = "sha256"
 
 [[files]]
-file = "mods/accessible-step.pw.toml"
-hash = "11a2a9e5a97390a81cef5e3546bcab38019bbb3e425cfab3b25ebd8fcdcdf85e"
-metafile = true
+file = "config/Apocalypse Now Config.toml"
+hash = "c014bbda428f9e9464f872f0a25ba9724fbda80b83ac570fa59937ab4120f71c"
 
 [[files]]
 file = "mods/adm-anticheat.pw.toml"
@@ -56,11 +55,6 @@ hash = "882574c85f0a955f184ba172d77d9b93198771e5a2fc3ef84fc1f38528041536"
 metafile = true
 
 [[files]]
-file = "mods/bookshelf.pw.toml"
-hash = "49f9d94df22724949d2ce1ae70b73461dfe7d92ce6ad6ceae9739cef0b34a089"
-metafile = true
-
-[[files]]
 file = "mods/camera-mod.pw.toml"
 hash = "605d1f1ae3de3633229406d58ebff0fc51b159a9d6107cdf30a48d80ad9746b2"
 metafile = true
@@ -81,38 +75,13 @@ hash = "96204145e12506e0625d8b9bfa05aad54e9a62fd511bae39f0d57fcb5e39f4cc"
 metafile = true
 
 [[files]]
-file = "mods/colorblindness.pw.toml"
-hash = "a0c52d143f0b51ccea4462dcb937645621f0b63e78cd8b09d88a625c6b98a137"
-metafile = true
-
-[[files]]
 file = "mods/connectivity.pw.toml"
 hash = "ecc19205a3523f1d410c75ab03c60e8b7089820a87ad275f36a4a220cc7b6744"
 metafile = true
 
 [[files]]
-file = "mods/controlling.pw.toml"
-hash = "cf8c5f2a139a2571d0d4b8be2b7463255cca721ae4a5741ec71595b7ab530e71"
-metafile = true
-
-[[files]]
 file = "mods/corpse.pw.toml"
 hash = "d62480bc696affd0a714d4cd74b5dc64a072b9d67d505b52df87ebcdf9650a79"
-metafile = true
-
-[[files]]
-file = "mods/crafttweaker.pw.toml"
-hash = "3a1501153c752f350b079f0676ba4b2b610187d62f30f5910ef8d025a4af7de6"
-metafile = true
-
-[[files]]
-file = "mods/create-schematicchecker.pw.toml"
-hash = "04e166867b61811b3ed4c73ae06de2905d3c4347cd28e7aa2fcfc02ffbb26b85"
-metafile = true
-
-[[files]]
-file = "mods/create.pw.toml"
-hash = "9d7971a7af2ff4a96a0e5aede76f9cf8dc978da601e2754f79d6ec8631125bb9"
 metafile = true
 
 [[files]]
@@ -146,18 +115,8 @@ hash = "a74b2d65c286896335b454f61f18be630d0f13767626ebb118584907d1d37112"
 metafile = true
 
 [[files]]
-file = "mods/emotecraft-forge.pw.toml"
-hash = "bb5b3abe0f187ccde0bbbdbad7dcbc9ff513c8ce0d8770deee7fa3fe7fa5e08c"
-metafile = true
-
-[[files]]
 file = "mods/essential-apocalypse.pw.toml"
 hash = "473cf9fb7000c7819e4addc676bb42301514776d26cefe931afb36f146d2e644"
-metafile = true
-
-[[files]]
-file = "mods/fancymenu.pw.toml"
-hash = "1b58af1cde4d4039a8be4a2c75381098ab884aad889f135be91a71a95d63774a"
 metafile = true
 
 [[files]]
@@ -171,23 +130,8 @@ hash = "5bd0506bc0be25116b234f2b5af9447f60d82ae1cb6c5be4e12d8841f6c2501c"
 metafile = true
 
 [[files]]
-file = "mods/filesjs.pw.toml"
-hash = "8b18115a1172d6a60565b4a858b21b229421956eb78f819ea5ea046bb04889e2"
-metafile = true
-
-[[files]]
 file = "mods/forgeendertech.pw.toml"
 hash = "2b2923aba07dcf84f0f31d78442cb95f5dd924e787e204490fa5dc8391b1b346"
-metafile = true
-
-[[files]]
-file = "mods/ftb-library-forge.pw.toml"
-hash = "efa75ee4aae90dea11316b6e61aecaf9433eeb3d0821f78b4eca41acbbd73e8f"
-metafile = true
-
-[[files]]
-file = "mods/game-stages.pw.toml"
-hash = "5a9ee402a1db67f84efd6f1b5665ece795c1d2b5d477152f2d5853319c1ed590"
 metafile = true
 
 [[files]]
@@ -211,28 +155,8 @@ hash = "aac35dfac770cf8291e3b5e6bcf6a9ba792ba89c72d4bbec1808c09cb73ae5a2"
 metafile = true
 
 [[files]]
-file = "mods/kiwi.pw.toml"
-hash = "c1f97c0f326711cadc34848ee8bcbe98cc0abfb397d7356e9f82fc35835a65ef"
-metafile = true
-
-[[files]]
-file = "mods/konkrete.pw.toml"
-hash = "143102be700d30cf68d0988bc9f1b523545e37b7074ee786faac56a388e6f0e9"
-metafile = true
-
-[[files]]
 file = "mods/kotlin-for-forge.pw.toml"
 hash = "9f9711d67d906fd15153085849669ea6f4ccac382eaece652a8a5f12cbcb1c6c"
-metafile = true
-
-[[files]]
-file = "mods/kubejs.pw.toml"
-hash = "ed086cdfde6ba4bb175468a76f3df3b9517aea3fe95b09bed0f1fa70f7caeb6a"
-metafile = true
-
-[[files]]
-file = "mods/legendary-survival-overhaul.pw.toml"
-hash = "3d2ba45f2586438819ce7a876a1b671834b5df0ae07d6c04cbb0eca0c794ac02"
 metafile = true
 
 [[files]]
@@ -253,16 +177,6 @@ metafile = true
 [[files]]
 file = "mods/maxstuff.pw.toml"
 hash = "571cb261baff69defc7411e285c5a275d0ab5a256b7e511104bba41ecc33fac8"
-metafile = true
-
-[[files]]
-file = "mods/melody.pw.toml"
-hash = "bd52722f1417e24a4acee3bf4fc59c5bf074627f7aaaaf8fd33056c7ef170bc3"
-metafile = true
-
-[[files]]
-file = "mods/mint-lib.pw.toml"
-hash = "bd3c33d8127a98cc2f1cc826ea3baedcbc3bcc15b6713dba7c3f1ccfd1c063e8"
 metafile = true
 
 [[files]]
@@ -296,11 +210,6 @@ hash = "279ecf50e8015e9ff5a3f1b0adba2f9c4f26721fd6a5917c288c2b316b4bf1b0"
 metafile = true
 
 [[files]]
-file = "mods/passable-foliage.pw.toml"
-hash = "b36112bb54103bc72f9d1e33565912a2a882647e3efe306b1293c4a59cd7efdf"
-metafile = true
-
-[[files]]
 file = "mods/playeranimator.pw.toml"
 hash = "b52622122c19a3894e62fc5506d7c3332d202504fd406d6718be646f979feb40"
 metafile = true
@@ -316,11 +225,6 @@ hash = "985aa1524f2d4c8787505fc3c48d4d338f2a3e2f5d2beb9c48820fd43ea9dc71"
 metafile = true
 
 [[files]]
-file = "mods/rhino.pw.toml"
-hash = "ca4411ac6d8a9a892948bb63cd0ba52ae5523ca5e257632d6ae8c933b660c5ee"
-metafile = true
-
-[[files]]
 file = "mods/rpgz.pw.toml"
 hash = "c9131c1ba5902f37728fbb9fdded8939c7a6fba3bc172e09c7e33e699c416f26"
 metafile = true
@@ -328,36 +232,6 @@ metafile = true
 [[files]]
 file = "mods/saturn.pw.toml"
 hash = "f9be8361c39f91dce80420324ac45290a990e8178b83df6bdaa8d69f2c7aa8d4"
-metafile = true
-
-[[files]]
-file = "mods/sdm-economy.pw.toml"
-hash = "863a9c82cf92d3d97895216587d7ccf95fd32ae2965bbf16ee41ece03c57d36b"
-metafile = true
-
-[[files]]
-file = "mods/sdm-engine-core.pw.toml"
-hash = "dc31997bfcf201a93d6d40ab5c7dc39ddaf10cb1315e6ad4c40517bcd69152e6"
-metafile = true
-
-[[files]]
-file = "mods/sdm-market.pw.toml"
-hash = "21808a5620cc8e9ed4171c0404c74344044e7c959a3d66e5747e85ade6f3f7e9"
-metafile = true
-
-[[files]]
-file = "mods/sdm-shop-2.pw.toml"
-hash = "b08af3982b971d7a2edf85c44e3f83f24ab01bd46e4f4bdb8bae39b27d881c5c"
-metafile = true
-
-[[files]]
-file = "mods/sdm-ui-lib.pw.toml"
-hash = "8228beb61e7b7a72eaf9e68bbef031ed689143e4d6c959be43985a9472422860"
-metafile = true
-
-[[files]]
-file = "mods/searchables.pw.toml"
-hash = "a84f8e46ba2d693bfbdec682ca66213e2e0783395c9af34f8b22d460d3952a4c"
 metafile = true
 
 [[files]]
@@ -373,21 +247,6 @@ metafile = true
 [[files]]
 file = "mods/simple-planes.pw.toml"
 hash = "d9821b8380ffab6096b1e3331a74976c7180094f70a32a0890e73baa18007d83"
-metafile = true
-
-[[files]]
-file = "mods/simple-voice-chat.pw.toml"
-hash = "d60416f1a6142500481b322d3376c1f9661ab276d47bbef799e3920b9411c1a0"
-metafile = true
-
-[[files]]
-file = "mods/simplevoicedistance.pw.toml"
-hash = "d1abd112a56373be19884e68b95700bccdb6f4af4474b178b327ec03e05a9a3c"
-metafile = true
-
-[[files]]
-file = "mods/smokeleaf-industry.pw.toml"
-hash = "849255fb3b136b63540e260232087e2c746db7ced50838fb331937b77acdd265"
 metafile = true
 
 [[files]]
@@ -421,11 +280,6 @@ hash = "ee2d9154be68ef20293596a3f65810111fd35a802f1e8292e9ba8872de463a14"
 metafile = true
 
 [[files]]
-file = "mods/spiffyhud.pw.toml"
-hash = "ff6c4a5195bbb9b9344a4830b167e76195d7957173362450102b9dd58766ce5d"
-metafile = true
-
-[[files]]
 file = "mods/stellarview.pw.toml"
 hash = "89a2966b2280756b11b2aba6ac98d318b0980c64db0958f294b21514a5ccd5e1"
 metafile = true
@@ -433,11 +287,6 @@ metafile = true
 [[files]]
 file = "mods/supplementaries.pw.toml"
 hash = "b686aa66797d05d76a8669099eb24a90630c32af39012ee50b86f1942b797eb9"
-metafile = true
-
-[[files]]
-file = "mods/survival-instincts.pw.toml"
-hash = "860274596273cb94030dd83964981e97d8b0ddf7e080fd3a7bbbe00e56d33595"
 metafile = true
 
 [[files]]
@@ -463,30 +312,6 @@ metafile = true
 [[files]]
 file = "mods/tinyinv.pw.toml"
 hash = "ee6278090ad65f0d23ecefad38d90135e6f8784f9abd5ce12c2a06ac8c8c6512"
-metafile = true
-
-[[files]]
-file = "mods/uni-gui.pw.toml"
-hash = "3379b5b971bbfdd429bf656a27a3e748296eaf341adfacdf508d5bda9baef6e0"
-metafile = true
-
-[[files]]
-file = "mods/unlit-campfire.pw.toml"
-hash = "c6adf4971951f1d3e2d90374c157ebae97e04ee75ab539207d57fa28b7934187"
-metafile = true
-
-[[files]]
-file = "mods/walkietalkie-1.20.1-forge-1.0.0.jar"
-hash = "24ed03f2a5c4f48a9e6ad45caaac898898b4038b8a403dcc7858636261f0bebc"
-
-[[files]]
-file = "mods/xaeros-minimap.pw.toml"
-hash = "14115d67f8c88a4eb12d6746f7b4bab5834b785582689f59766abcae8cb4a5b7"
-metafile = true
-
-[[files]]
-file = "mods/xaeros-world-map.pw.toml"
-hash = "b03046c3457090d684ec32cf766b066f309c88e7ed558318acef4d6915e315fe"
 metafile = true
 
 [[files]]
