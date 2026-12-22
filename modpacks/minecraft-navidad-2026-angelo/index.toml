@@ -105,11 +105,6 @@ hash = "95daf8926051d9c23e6f60db0471cd9739cdca2199aaa6591bb2696421c50d44"
 metafile = true
 
 [[files]]
-file = "mods/dynamiclights-reforged.pw.toml"
-hash = "00a06884a4f8854fad85f2456c1d6c53ee09cc5e545a35e41cad24e82907a1ab"
-metafile = true
-
-[[files]]
 file = "mods/embeddium.pw.toml"
 hash = "a74b2d65c286896335b454f61f18be630d0f13767626ebb118584907d1d37112"
 metafile = true
@@ -257,11 +252,6 @@ metafile = true
 [[files]]
 file = "mods/smooth-movement.pw.toml"
 hash = "e7e2e39114d7c35c142946622079861a822ddff9c4e47143e909bf9d6333b6a8"
-metafile = true
-
-[[files]]
-file = "mods/sodium-options-api.pw.toml"
-hash = "bec4fd7f9b90e9040786e31d14bf4af7fb42fce842b9f5acfdd0821c973ecb82"
 metafile = true
 
 [[files]]
