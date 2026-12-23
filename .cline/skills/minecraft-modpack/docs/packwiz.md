@@ -21,7 +21,7 @@ packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" <command> [args
 | Pack folder | `modpacks/minecraft-<slug>/` — lowercase, words/numbers separated by `-`. No camelCase, glued numbers, or underscores. | `modpacks/minecraft-horizons-2/` |
 | Display `name` in `pack.toml` | Human-readable title with spaces, prefer `Minecraft …` prefix. | `name = "Minecraft Horizons 2"` |
 | `author` in `pack.toml` | Your nickname. | `author = "YourNickname"` |
-| Build artifacts | Same slug as the folder, produced by CI. | `builds/minecraft-horizons-2-1.0.0.mrpack`, `builds/minecraft-horizons-2-latest.mrpack` |
+| Build artifacts | Same slug as the folder, produced by CI and uploaded to the S3 bucket (never committed). | `minecraft-horizons-2-1.0.0.mrpack`, `minecraft-horizons-2-latest.mrpack` |
 
 Wrong vs right:
 
@@ -29,7 +29,7 @@ Wrong vs right:
 ❌ modpacks/minecraft-horizons2/      ✅ modpacks/minecraft-horizons-2/
 ❌ modpacks/minecraft-horizons_2/     ✅ modpacks/minecraft-horizons-2/
 ❌ name = "Horizons2"                 ✅ name = "Minecraft Horizons 2"
-❌ builds/Horizons2-1.0.0.mrpack      ✅ builds/minecraft-horizons-2-1.0.0.mrpack
+❌ Horizons2-1.0.0.mrpack           ✅ minecraft-horizons-2-1.0.0.mrpack
 ```
 
 CI names builds from the **folder basename**, not `pack.toml` `name`. Never commit a `.mrpack` whose filename comes from the display name.
@@ -39,7 +39,7 @@ CI names builds from the **folder basename**, not `pack.toml` `name`. Never comm
 ```toml
 name = "Minecraft Horizons 2"        # human display name (not the slug)
 author = "Losy"                       # nickname
-version = "1.0.0"                     # drives builds/<slug>-<version>.mrpack
+version = "1.0.0"                     # drives <slug>-<version>.mrpack uploads
 pack-format = "packwiz:1.1.0"
 
 [index]
@@ -143,9 +143,12 @@ Per changed pack (matrix):
 3. `packwiz refresh --pack-file "$pack/pack.toml" --meta-folder-base "$pack"`
 4. `packwiz modrinth export --pack-file ... --meta-folder-base ... -o builds/<slug>-<version>.mrpack`
 5. `cp builds/<slug>-<version>.mrpack builds/<slug>-latest.mrpack`
-6. `git add -u "$pack/"` + add both mrpack files, commit `chore: export <pack> v<version> [skip ci]`, rebase, push.
+6. Upload both to `s3://minecraft-modpacks/` with `aws s3 cp` against `https://garage.proyectogshort.xyz` (path-style, region `garage`, content-type `application/x-modrinth-modpack+zip`), using the `S3_KEY` / `S3_SECRET` secrets.
+7. Verify `https://minecraft-modpacks.garage.proyectogshort.xyz/<file>` returns HTTP 200.
 
-`scripts/detect-changed-packs.sh`: on push diffs `BEFORE..AFTER`, keeps dirs under `modpacks/` that have a `pack.toml`; on first push exports all; on `workflow_dispatch` uses the input or all packs. Output is a JSON array consumed by the matrix.
+Nothing is committed to git except the regenerated README, and that only happens when every pack built successfully. Versioned objects accumulate in the bucket; `-latest` is overwritten. GitHub Releases are not used.
+
+`scripts/detect-changed-packs.sh`: on push diffs `BEFORE..AFTER`, keeps dirs under `modpacks/` that have a `pack.toml`; on first push or when the diff cannot be computed exports all; on `workflow_dispatch` uses the input (slug or `modpacks/<slug>`) or all packs. Output is a JSON array consumed by the matrix.
 
 ## CurseForge deep dive
 

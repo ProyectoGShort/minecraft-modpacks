@@ -1,19 +1,19 @@
 ---
 name: minecraft-modpack
-description: Create, edit, and export Minecraft modpacks in this repo using packwiz. Use when adding a new modpack, adding/removing/updating mods, configuring client/server sides, editing config files, running packwiz commands, or fixing hashes/index.toml and the auto-export pipeline in modpacks/ and builds/.
+description: Create, edit, and export Minecraft modpacks in this repo using packwiz. Use when adding a new modpack, adding/removing/updating mods, configuring client/server sides, editing config files, running packwiz commands, or fixing hashes/index.toml and the auto-export pipeline (modpacks/ to the S3 bucket).
 ---
 
 # Minecraft modpack (packwiz)
 
 This repo stores each modpack as versioned packwiz TOML files under `modpacks/`.
-The GitHub Actions pipeline exports a Modrinth `.mrpack` into `builds/` automatically — **never hand-craft or hand-commit builds**; let CI generate them.
+The GitHub Actions pipeline exports a Modrinth `.mrpack` and uploads it to the S3 bucket automatically — **never hand-craft, commit, or publish builds yourself**; let CI do it.
 
 Key rules before touching anything:
 
 - **One pack = one folder** `modpacks/minecraft-<slug>/` (kebab-case: lowercase, words/numbers separated by `-`). Never camelCase, glued numbers, or underscores.
 - The display `name = "..."` in `pack.toml` is human-readable (spaces, `Minecraft …` prefix). It is **not** the folder slug.
 - `author` = the user's nickname.
-- Build artifacts are named from the **folder basename** by CI: `builds/<slug>-<version>.mrpack` and `builds/<slug>-latest.mrpack`.
+- Build artifacts are named from the **folder basename** by CI: `<slug>-<version>.mrpack` and `<slug>-latest.mrpack`, uploaded to the `minecraft-modpacks` S3 bucket (Garage). `builds/` is gitignored and local-only.
 - Run packwiz **from the repo root** and **always pass both** `--pack-file` and `--meta-folder-base` (see below). Omitting `--meta-folder-base` writes new `mods/*.pw.toml` at the repo root — a very common mistake.
 
 Full command reference, TOML field reference, and troubleshooting live in [docs/packwiz.md](docs/packwiz.md). Templates: [templates/pack.toml](templates/pack.toml), [templates/mod.pw.toml](templates/mod.pw.toml).
@@ -120,18 +120,21 @@ packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" \
   modrinth export -o "builds/minecraft-horizons-2-1.0.0.mrpack"
 ```
 
-Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side` becomes the manifest `env` field. **Normally you do not commit builds manually** — the pipeline commits them.
+Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side` becomes the manifest `env` field. **Never commit builds** — CI uploads them to the bucket.
 
-## The auto-export pipeline (builds/)
+## The auto-export pipeline (S3)
 
-- Workflow: `.github/workflows/export.yml`. Triggers on **push to `main` touching `modpacks/**`** (or manual `workflow_dispatch`, optionally per pack).
-- `scripts/detect-changed-packs.sh` computes which pack dirs changed, then a matrix job per pack:
+- Workflow: `.github/workflows/export.yml`. Triggers on **push to `main` touching `modpacks/**`** or manual `workflow_dispatch` (optional `pack` input; blank = all packs).
+- `scripts/detect-changed-packs.sh` computes which pack dirs changed (accepts a slug or `modpacks/<slug>` on manual runs; falls back to all packs if the diff cannot be computed), then a matrix job per pack:
   1. `go install github.com/packwiz/packwiz@latest`
   2. `packwiz refresh` then `packwiz modrinth export` into `builds/<slug>-<version>.mrpack`
   3. copies it to `builds/<slug>-latest.mrpack`
-  4. commits both back with `chore: export <pack> v<version> [skip ci]`.
-- `version` is read from `pack.toml`; `slug` is the **folder basename**. So the folder slug and `version` drive artifact names — get them right and CI output is correct.
-- To ship a new build: bump `version` in `pack.toml` (and/or change files) and push to `main`. Do not edit `builds/` by hand.
+  4. uploads both to `s3://minecraft-modpacks/` with `aws s3 cp` (Garage endpoint, path-style, content-type `application/x-modrinth-modpack+zip`)
+  5. verifies the public URL returns HTTP 200
+- Credentials come from the `S3_KEY` / `S3_SECRET` Actions secrets. Public downloads: `https://minecraft-modpacks.garage.proyectogshort.xyz/<file>`.
+- Old `<slug>-<version>.mrpack` objects are never deleted; `<slug>-latest.mrpack` is overwritten each build. GitHub Releases are not used at all.
+- A `docs` job regenerates the README table after **all** matrix builds succeed.
+- `version` is read from `pack.toml`; `slug` is the **folder basename**. To ship a new build: bump `version` (and/or change files) and push to `main`. Do not edit `builds/` by hand.
 
 ## Building a CurseForge pack (proven procedure)
 
@@ -194,7 +197,7 @@ inventory or gameplay rules, choose `both`. When in doubt for a library/API, `bo
 3. `packwiz ... refresh` was run after editing files/sides/config, so `index.toml` and `pack.toml [index].hash` are consistent.
 4. `packwiz ... list` shows the expected mods; sides are set where needed.
 5. `version` in `pack.toml` was bumped if this is a release.
-6. Left `builds/` to CI (or, if exporting locally, the filename matches `builds/<slug>-<version>.mrpack`).
+6. No build artifacts are committed; CI uploads them to S3. If exporting locally, the filename must still match `<slug>-<version>.mrpack`.
 
 ### Verifying the mod set (do this after bulk adds)
 

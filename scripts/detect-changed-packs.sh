@@ -16,6 +16,20 @@ all_packs() {
         | jq -R . | jq -sc .
 }
 
+# Accepts either "modpacks/<slug>" or a bare "<slug>" and validates it exists.
+normalize_pack() {
+    local pack="${1%/}"
+    pack="${pack#./}"
+    if [ "${pack#modpacks/}" = "$pack" ]; then
+        pack="modpacks/$pack"
+    fi
+    if [ ! -f "$pack/pack.toml" ]; then
+        echo "Unknown pack: $1 (expected modpacks/<slug>/pack.toml)" >&2
+        exit 1
+    fi
+    printf '%s' "$pack"
+}
+
 # Returns a JSON array with only pack directories that have changed files in this push
 changed_packs() {
     local first_push="0000000000000000000000000000000000000000"
@@ -29,7 +43,12 @@ changed_packs() {
     # grep exits 1 when there are no matches; with pipefail that would fail the whole script
     # (e.g. push that only touches README or files outside modpacks/).
     local changed_dirs
-    changed_dirs=$(git diff --name-only "$BEFORE" "$AFTER" \
+    if ! changed_dirs=$(git diff --name-only "$BEFORE" "$AFTER" 2>/dev/null); then
+        # Unknown commits (force push, rewritten history): export everything
+        all_packs
+        return
+    fi
+    changed_dirs=$(printf '%s\n' "$changed_dirs" \
         | { grep '^modpacks/' || true; } \
         | cut -d/ -f1-2 | sort -u)
 
@@ -54,8 +73,8 @@ changed_packs() {
 # -----------------------------------------------------------------
 
 if [ "$EVENT" = "workflow_dispatch" ] && [ -n "$INPUT_PACK" ]; then
-    # Manual run targeting a specific pack
-    PACKS="[\"$INPUT_PACK\"]"
+    # Manual run targeting a specific pack (slug or modpacks/<slug> path)
+    PACKS=$(normalize_pack "$INPUT_PACK" | jq -R . | jq -sc .)
 
 elif [ "$EVENT" = "workflow_dispatch" ]; then
     # Manual run with no specific pack — export everything

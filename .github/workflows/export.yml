@@ -7,6 +7,11 @@ on:
     paths:
       - "modpacks/**"
   workflow_dispatch:
+    inputs:
+      pack:
+        description: "Pack a exportar (slug o modpacks/<slug>). Vacío = todos."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -15,33 +20,46 @@ concurrency:
   group: export-packs
   cancel-in-progress: false
 
+env:
+  S3_BUCKET: minecraft-modpacks
+  S3_ENDPOINT: https://garage.proyectogshort.xyz
+  S3_PUBLIC_BASE: https://minecraft-modpacks.garage.proyectogshort.xyz
+  AWS_DEFAULT_REGION: garage
+  # Garage rejects the AWS CLI v2 default (aws-chunked) checksums.
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
 jobs:
   list:
     runs-on: ubuntu-latest
     outputs:
-      packs: ${{ steps.all.outputs.packs }}
+      packs: ${{ steps.changed.outputs.packs }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: List all packs
-        id: all
-        run: |
-          packs=""
-          while IFS= read -r dir; do
-            [ -f "$dir/pack.toml" ] || continue
-            packs="${packs:+$packs,}\"$dir\""
-          done < <(find modpacks -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)
-          echo "packs=[$packs]" >> "$GITHUB_OUTPUT"
+      - name: Detect changed packs
+        id: changed
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_PACK: ${{ inputs.pack }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: bash scripts/detect-changed-packs.sh
 
-  export:
+  build:
     needs: list
     if: ${{ needs.list.outputs.packs != '[]' && needs.list.outputs.packs != '' }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         pack: ${{ fromJson(needs.list.outputs.packs) }}
-      fail-fast: false
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.S3_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET }}
 
     steps:
       - name: Checkout
@@ -58,14 +76,14 @@ jobs:
       - name: Get pack metadata
         id: meta
         run: |
-          VERSION=$(grep '^version' "${{ matrix.pack }}/pack.toml" | head -1 | sed 's/version = "\(.*\)"/\1/')
-          NAME=$(basename "${{ matrix.pack }}")
+          PACK="${{ matrix.pack }}"
+          VERSION=$(grep '^version' "$PACK/pack.toml" | head -1 | sed 's/version = "\(.*\)"/\1/')
+          NAME=$(basename "$PACK")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "versioned=builds/${NAME}-${VERSION}.mrpack" >> "$GITHUB_OUTPUT"
-          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "latest=builds/${NAME}-latest.mrpack" >> "$GITHUB_OUTPUT"
 
       - name: Export .mrpack
-        working-directory: ${{ github.workspace }}
         run: |
           packwiz refresh \
             --pack-file "${{ matrix.pack }}/pack.toml" \
@@ -75,44 +93,44 @@ jobs:
             --pack-file "${{ matrix.pack }}/pack.toml" \
             --meta-folder-base "${{ matrix.pack }}" \
             -o "${{ steps.meta.outputs.versioned }}"
+          cp "${{ steps.meta.outputs.versioned }}" "${{ steps.meta.outputs.latest }}"
 
-      - name: Upload .mrpack (transport to publish job)
-        uses: actions/upload-artifact@v4
-        with:
-          name: mrpack-${{ steps.meta.outputs.name }}
-          path: ${{ steps.meta.outputs.versioned }}
-          if-no-files-found: error
+      - name: Configure AWS CLI for Garage (path-style)
+        run: aws configure set default.s3.addressing_style path
 
-  publish:
-    needs: export
-    if: ${{ needs.export.result == 'success' }}
+      - name: Upload to S3
+        run: |
+          for file in "${{ steps.meta.outputs.versioned }}" "${{ steps.meta.outputs.latest }}"; do
+            aws s3 cp "$file" "s3://$S3_BUCKET/$(basename "$file")" \
+              --endpoint-url "$S3_ENDPOINT" \
+              --content-type application/x-modrinth-modpack+zip \
+              --no-progress
+          done
+
+      - name: Verify public download
+        run: |
+          for file in "${{ steps.meta.outputs.versioned }}" "${{ steps.meta.outputs.latest }}"; do
+            url="$S3_PUBLIC_BASE/$(basename "$file")"
+            code=""
+            for _ in 1 2 3 4 5; do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' -I "$url" || true)
+              [ "$code" = "200" ] && break
+              sleep 3
+            done
+            if [ "$code" != "200" ]; then
+              echo "Public URL not reachable: $url (HTTP $code)" >&2
+              exit 1
+            fi
+            echo "OK $url"
+          done
+
+  docs:
+    needs: build
+    if: ${{ needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Download all .mrpack artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: builds
-          merge-multiple: true
-
-      - name: Publish single release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          shopt -s nullglob
-          files=(builds/*.mrpack)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "No .mrpack files were produced" >&2
-            exit 1
-          fi
-          ls -l "${files[@]}"
-          gh release delete modpacks-latest -R "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
-          gh release create modpacks-latest -R "$GITHUB_REPOSITORY" \
-            --title "All modpacks ($(date -u +%F))" \
-            --notes "Automatic export of every pack. Download the .mrpack you need from the assets below." \
-            "${files[@]}"
 
       - name: Update README modpack list
         run: bash scripts/update-readme-packs.sh

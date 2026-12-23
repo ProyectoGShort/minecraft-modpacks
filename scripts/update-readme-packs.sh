@@ -17,18 +17,9 @@ README="$REPO_ROOT/README.md"
 BEGIN_MARKER="<!-- BEGIN MODPACKS -->"
 END_MARKER="<!-- END MODPACKS -->"
 
-# "owner/repo" used to build GitHub Release download links. Derived from the
-# origin remote so it works both locally and in CI (override with REPO_SLUG).
-repo_slug() {
-    local url
-    url=$(git -C "$REPO_ROOT" remote get-url origin 2>/dev/null || true)
-    url=${url%.git}
-    [ -n "$url" ] || return 0
-    printf '%s' "$url" | sed -E 's#^.*[:/]([^/]+/[^/]+)$#\1#'
-}
-
-REPO_SLUG=${REPO_SLUG:-$(repo_slug)}
-[ -n "$REPO_SLUG" ] || REPO_SLUG="ProyectoGShort/minecraft-modpacks"
+# Public bucket URL used to build download links. Override with S3_PUBLIC_BASE
+# if the bucket or its public domain changes.
+S3_PUBLIC_BASE=${S3_PUBLIC_BASE:-https://minecraft-modpacks.garage.proyectogshort.xyz}
 
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -63,12 +54,11 @@ escape_cell() {
     printf '%s' "$1" | sed 's/|/\\|/g'
 }
 
-# Direct download URL for the .mrpack published as an asset of the single
-# "latest" GitHub Release. Asset = <slug>-<version>.mrpack.
-release_url() {
+# Direct download URL for the .mrpack uploaded to the S3 bucket (Garage).
+# Objects live at the bucket root: <slug>-<version>.mrpack.
+download_url() {
     local slug="$1" version="$2"
-    printf 'https://github.com/%s/releases/latest/download/%s-%s.mrpack' \
-        "$REPO_SLUG" "$slug" "$version"
+    printf '%s/%s-%s.mrpack' "${S3_PUBLIC_BASE%/}" "$slug" "$version"
 }
 
 build_row() {
@@ -84,7 +74,7 @@ build_row() {
     [ -n "$minecraft" ] || minecraft='-'
     [ -n "$author" ] || author='-'
     if [ -n "$version" ]; then
-        download="[.mrpack]($(release_url "$slug" "$version"))"
+        download="[.mrpack]($(download_url "$slug" "$version"))"
     else
         version='-'
         download='-'
@@ -115,7 +105,7 @@ PACK_COUNT=${#PACK_DIRS[@]}
         build_row "$pack_dir/pack.toml"
     done
     printf '\n'
-    printf '%s\n' "> Cada **.mrpack** se publica como asset del **único** GitHub Release (tag modpacks-latest): haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad)."
+    printf '%s\n' "> Cada **.mrpack** se publica en el bucket S3 de Garage (${S3_PUBLIC_BASE}): haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad)."
     printf '%s\n' "$END_MARKER"
 } > "$WORKDIR/block"
 
