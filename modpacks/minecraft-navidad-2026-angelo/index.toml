@@ -305,6 +305,11 @@ hash = "ee6278090ad65f0d23ecefad38d90135e6f8784f9abd5ce12c2a06ac8c8c6512"
 metafile = true
 
 [[files]]
+file = "mods/worldedit.pw.toml"
+hash = "810c63c5de675c9cb2f29c4e63231ae4d35d83f906d3279ac5c7a83132fe387c"
+metafile = true
+
+[[files]]
 file = "mods/yacl.pw.toml"
 hash = "c08817fe8025a9d62c8f7abd5f56a54b90673e5ab60f39ae8fa1d70d5ace529b"
 metafile = true
