@@ -313,3 +313,8 @@ metafile = true
 file = "mods/yacl.pw.toml"
 hash = "c08817fe8025a9d62c8f7abd5f56a54b90673e5ab60f39ae8fa1d70d5ace529b"
 metafile = true
+
+[[files]]
+file = "mods/yawp.pw.toml"
+hash = "a31f297695c2e85112cb828285e0d20d475a587084ad234bfea6297be9af5dd9"
+metafile = true

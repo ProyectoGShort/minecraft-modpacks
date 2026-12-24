@@ -74,7 +74,7 @@ hash = "<sha256 of the file>"
 
 ### Hashes across operating systems
 
-Hashes can differ between Windows/macOS/Linux because of **line endings**. This is expected and not something to "fix": the CI build runs `refresh` on Linux and standardizes everything, then commits the normalized result. `.gitattributes` (`* -text`) disables automatic line-ending conversion to reduce churn, and `*.sh text eol=lf` keeps shell scripts LF for CI. Trust the pipeline over a local hash diff.
+Hashes can differ between Windows/macOS/Linux because of **line endings**. This is expected and not something to "fix": the CI build runs `refresh` on Linux before exporting, and `.gitattributes` (`* -text`) disables automatic line-ending conversion to reduce churn (`*.sh text eol=lf` keeps shell scripts LF for CI). Trust the pipeline over a local hash diff, and **never hand-edit a hash** — `packwiz refresh` (and CI) are the only writers of `index.toml` / `pack.toml [index].hash` / jar hashes. CI only commits the regenerated `README.md`; it does not commit hashes, so run `refresh` locally to keep your index from going stale.
 
 ## mods/*.pw.toml reference
 
@@ -105,17 +105,18 @@ version = "<Modrinth version id>"
 All with the base shape `packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack":`
 
 ```text
-refresh                    # re-index files -> index.toml -> pack.toml hash
+refresh                    # re-index files -> index.toml -> pack.toml hash (only writer of hashes)
 list                       # list installed mods
 update                     # update all mods that have update info
 update <metadata-name>     # update one (the *.pw.toml filename w/o .pw.toml)
 modrinth add <url|slug>    # add a mod from Modrinth
-modrinth export [-o FILE]  # export a .mrpack (modrinth.index.json + overrides/)
-mr import <file>           # import a .mrpack
 curseforge add <...>       # add from CurseForge
 url add <...>              # add by direct URL
 help / <cmd> --help        # usage
 ```
+
+`modrinth export` / `mr import` exist in packwiz but are **CI-only here**: the `build` job exports the
+`.mrpack` and uploads it to S3. Never run them to "publish" a pack yourself.
 
 `init` is the exception: run it **inside** the pack folder (no `--pack-file`):
 
@@ -146,7 +147,7 @@ Per changed pack (matrix):
 6. Upload both to `s3://minecraft-modpacks/` with `aws s3 cp` against `https://garage.proyectogshort.xyz` (path-style, region `garage`, content-type `application/x-modrinth-modpack+zip`), using the `S3_KEY` / `S3_SECRET` secrets.
 7. Verify `https://minecraft-modpacks.garage.proyectogshort.xyz/<file>` returns HTTP 200.
 
-Nothing is committed to git except the regenerated README, and that only happens when every pack built successfully. Versioned objects accumulate in the bucket; `-latest` is overwritten. GitHub Releases are not used.
+Nothing is committed to git except the regenerated `README.md`, and that only happens when every pack built successfully. Hashes/index are **not** committed by CI (it refreshes in its own workspace), so run `refresh` locally after edits to avoid a stale index. Versioned objects accumulate in the bucket; `-latest` is overwritten. GitHub Releases are not used.
 
 `scripts/detect-changed-packs.sh`: on push diffs `BEFORE..AFTER`, keeps dirs under `modpacks/` that have a `pack.toml`; on first push or when the diff cannot be computed exports all; on `workflow_dispatch` uses the input (slug or `modpacks/<slug>`) or all packs. Output is a JSON array consumed by the matrix.
 

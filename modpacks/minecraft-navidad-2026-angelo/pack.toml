@@ -1,12 +1,12 @@
 name = "Minecraft Navidad 2026 Angelo"
 author = "jdelacasapalomino"
-version = "1.0.2"
+version = "1.0.3"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "ee871830c9125d1fba4fc832850ecf3f75b3c91ee69573c913cca80684fb9491"
+hash = "31b8289cd0a8b15e345a6d50cbc697475501f8a8bcf076d3a7767320edf5eb46"
 
 [versions]
 forge = "47.4.23"

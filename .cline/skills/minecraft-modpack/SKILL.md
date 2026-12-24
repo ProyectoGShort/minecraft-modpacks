@@ -1,12 +1,31 @@
 ---
 name: minecraft-modpack
-description: Create, edit, and export Minecraft modpacks in this repo using packwiz. Use when adding a new modpack, adding/removing/updating mods, configuring client/server sides, editing config files, running packwiz commands, or fixing hashes/index.toml and the auto-export pipeline (modpacks/ to the S3 bucket).
+description: Create and edit Minecraft modpacks in this repo using packwiz. Use when adding a new modpack, adding/removing/updating mods, configuring client/server sides, editing config files, or running packwiz commands. Building/exporting the .mrpack, uploading to S3, hashes/index.toml and the README table are CI/CD's job — never do them by hand.
 ---
 
 # Minecraft modpack (packwiz)
 
 This repo stores each modpack as versioned packwiz TOML files under `modpacks/`.
-The GitHub Actions pipeline exports a Modrinth `.mrpack` and uploads it to the S3 bucket automatically — **never hand-craft, commit, or publish builds yourself**; let CI do it.
+The GitHub Actions pipeline (`.github/workflows/export.yml`) exports the Modrinth `.mrpack`, uploads it to
+the S3 bucket and regenerates `README.md`. **That is CI/CD's job — never do it by hand.**
+
+## CI/CD owns these (never do them manually)
+
+| Never by hand | Done by |
+|---|---|
+| Editing `README.md` (the modpack table is generated between the BEGIN/END markers) | `docs` job → `scripts/update-readme-packs.sh` |
+| Running `packwiz modrinth export`, creating/editing `builds/*.mrpack` | `build` job |
+| Uploading/deleting objects in the S3 bucket or "publishing" a pack | `build` job |
+| Writing, recalculating or "fixing" any hash: `index.toml` entries, `pack.toml [index].hash`, jar sha512 in `.pw.toml` | `packwiz refresh` (run by CI at build time) |
+
+- Hashes only ever come out of `packwiz refresh`. Never compute, edit or hand-tune a hash and never try to
+  make a local hash match CI — run `refresh` (indexing is not a release step) and let CI deal with the rest.
+- Do not commit a README change, do not touch `builds/`, do not commit `.mrpack` files.
+- **If you catch yourself editing `README.md` or building/publishing a `.mrpack`, stop**: commit only the
+  source files and push; the pipeline builds, uploads and documents.
+- **You MAY edit by hand:** `mods/*.pw.toml` (add/remove/update mods, `side`), `config/` overrides and
+  `version` in `pack.toml` (CI takes the artifact name `<slug>-<version>.mrpack` and the README row from it,
+  so bump it when the user wants a new release). Everything else (hashing, index, build, README) → CI/CD.
 
 Key rules before touching anything:
 
@@ -112,15 +131,20 @@ packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" update
 packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" update <metadata-name>
 ```
 
-### 7. Export locally (optional — CI does this too)
+### 7. Publishing / exporting — CI only, never locally
 
-```bash
-# slug = folder basename; version = the value in pack.toml. Example for horizons-2 / 1.0.0:
-packwiz --pack-file "$pack/pack.toml" --meta-folder-base "$pack" \
-  modrinth export -o "builds/minecraft-horizons-2-1.0.0.mrpack"
+Do **not** run `packwiz modrinth export` yourself and do not create `builds/*.mrpack`. The pipeline does it
+on every push to `main` that touches `modpacks/**`:
+
+```text
+push → build job: packwiz refresh → packwiz modrinth export → s3://minecraft-modpacks/<slug>-<version>.mrpack
+              → <slug>-latest.mrpack → docs job regenerates README.md and commits it
 ```
 
-Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side` becomes the manifest `env` field. **Never commit builds** — CI uploads them to the bucket.
+Your job ends at the source files: `mods/*.pw.toml`, `config/`, and `version` in `pack.toml`. After adding
+or changing mods just `refresh` (so the local index is not stale — hashing is packwiz's work, never yours),
+then commit. Never edit `README.md`, `index.toml` by hand, `pack.toml [index].hash`, or anything under
+`builds/`.
 
 ## The auto-export pipeline (S3)
 
@@ -133,8 +157,8 @@ Produces a `.mrpack` with `modrinth.index.json` + `overrides/`; each mod's `side
   5. verifies the public URL returns HTTP 200
 - Credentials come from the `S3_KEY` / `S3_SECRET` Actions secrets. Public downloads: `https://minecraft-modpacks.garage.proyectogshort.xyz/<file>`.
 - Old `<slug>-<version>.mrpack` objects are never deleted; `<slug>-latest.mrpack` is overwritten each build. GitHub Releases are not used at all.
-- A `docs` job regenerates the README table after **all** matrix builds succeed.
-- `version` is read from `pack.toml`; `slug` is the **folder basename**. To ship a new build: bump `version` (and/or change files) and push to `main`. Do not edit `builds/` by hand.
+- A `docs` job regenerates the README table after **all** matrix builds succeed and commits it itself (`docs: update modpack list [skip ci]`). **Never edit `README.md` by hand.**
+- `version` is read from `pack.toml`; `slug` is the **folder basename**. To ship a new build: bump `version` in `pack.toml` (and/or change files) and push to `main` — that `version` is the only release value you edit by hand. Do not edit `builds/`, `index.toml`, `pack.toml [index].hash`, jar hashes or the README.
 
 ## Building a CurseForge pack (proven procedure)
 
@@ -194,10 +218,10 @@ inventory or gameplay rules, choose `both`. When in doubt for a library/API, `bo
 
 1. Folder slug is kebab-case and matches `pack.toml` display `name`/`author` conventions.
 2. New/changed metadata was created under the pack folder (both `--pack-file` **and** `--meta-folder-base` were passed) — no stray `mods/` at the repo root.
-3. `packwiz ... refresh` was run after editing files/sides/config, so `index.toml` and `pack.toml [index].hash` are consistent.
+3. `packwiz ... refresh` was run after editing files/sides/config so `index.toml` / `pack.toml [index].hash` are not stale — but **never** edit those hashes by hand; `refresh` (and CI) compute them.
 4. `packwiz ... list` shows the expected mods; sides are set where needed.
-5. `version` in `pack.toml` was bumped if this is a release.
-6. No build artifacts are committed; CI uploads them to S3. If exporting locally, the filename must still match `<slug>-<version>.mrpack`.
+5. `version` in `pack.toml` was bumped if this is a release (this is the one release field edited by hand).
+6. **Nothing else touched:** no `README.md` edit, no `packwiz modrinth export`, no `builds/`, no S3 upload. CI builds the `.mrpack` and commits the README.
 
 ### Verifying the mod set (do this after bulk adds)
 

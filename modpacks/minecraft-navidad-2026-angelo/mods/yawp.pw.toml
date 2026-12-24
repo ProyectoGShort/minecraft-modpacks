@@ -1,0 +1,13 @@
+name = "Yet Another World Protector"
+filename = "yawp-1.20.1-forge-0.6.3-beta1.jar"
+side = "server"
+
+[download]
+url = "https://cdn.modrinth.com/data/py6EMmAJ/versions/M5176xme/yawp-1.20.1-forge-0.6.3-beta1.jar"
+hash-format = "sha512"
+hash = "b84b390139b30778244e6ff146c8419176433e396354e0927c3b1b9b3a79900b152290e992893f988eaa3a88700213a34185a0f7df285af17de398a61f430012"
+
+[update]
+[update.modrinth]
+mod-id = "py6EMmAJ"
+version = "M5176xme"
