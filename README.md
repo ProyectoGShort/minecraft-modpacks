@@ -11,7 +11,7 @@ This repo uses [packwiz](https://packwiz.infra.link/) to keep the modpack as ver
 | **Minecraft Como Chingan** | `minecraft-como-chingan` | 2.0.0 | 1.21.1 | NeoForge 21.1.233 | Jesús de la Casa | [.mrpack](https://minecraft-modpacks.garage.proyectogshort.xyz/minecraft-como-chingan-2.0.0.mrpack) |
 | **Minecraft Horizons** | `minecraft-horizons` | 1.0.0 | 1.20.1 | Forge 47.4.20 | Jesús de la Casa | [.mrpack](https://minecraft-modpacks.garage.proyectogshort.xyz/minecraft-horizons-1.0.0.mrpack) |
 | **Minecraft Horizons 2** | `minecraft-horizons-2` | 1.0.0 | 1.20.1 | Forge 47.4.22 | Losy | [.mrpack](https://minecraft-modpacks.garage.proyectogshort.xyz/minecraft-horizons-2-1.0.0.mrpack) |
-| **Minecraft Navidad 2026 Angelo** | `minecraft-navidad-2026-angelo` | 1.0.2 | 1.20.1 | Forge 47.4.23 | jdelacasapalomino | [.mrpack](https://minecraft-modpacks.garage.proyectogshort.xyz/minecraft-navidad-2026-angelo-1.0.2.mrpack) |
+| **Minecraft Navidad 2026 Angelo** | `minecraft-navidad-2026-angelo` | 1.0.3 | 1.20.1 | Forge 47.4.23 | jdelacasapalomino | [.mrpack](https://minecraft-modpacks.garage.proyectogshort.xyz/minecraft-navidad-2026-angelo-1.0.3.mrpack) |
 
 > Cada **.mrpack** se publica en el bucket S3 de Garage (https://minecraft-modpacks.garage.proyectogshort.xyz): haz clic en **.mrpack** de la fila para descargarlo (enlace directo, sin caducidad).
 <!-- END MODPACKS -->
