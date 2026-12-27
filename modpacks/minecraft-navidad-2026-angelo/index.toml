@@ -318,3 +318,11 @@ metafile = true
 file = "mods/yawp.pw.toml"
 hash = "a31f297695c2e85112cb828285e0d20d475a587084ad234bfea6297be9af5dd9"
 metafile = true
+
+[[files]]
+file = "options.txt"
+hash = "2d4ad360392b409a9ac69af489a7e4fd6d59455eba2382e15c435f511d11f05b"
+
+[[files]]
+file = "servers.dat"
+hash = "1fe17e36e6152c728a493738ec21c7c8a695d7340147bfd513972e07ae8cf497"
