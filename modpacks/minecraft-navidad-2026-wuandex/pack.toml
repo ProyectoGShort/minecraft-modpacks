@@ -1,0 +1,13 @@
+name = "Minecraft Navidad 2026 Wuandex"
+author = "jdelacasapalomino"
+version = "1.0.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "f32b0139d8051826b3a35bd149699346fed24a77653c36f8e6cff9270bd15c24"
+
+[versions]
+forge = "48.1.0"
+minecraft = "1.20.2"

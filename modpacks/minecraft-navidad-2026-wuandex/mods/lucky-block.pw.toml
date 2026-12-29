@@ -1,0 +1,13 @@
+name = "Lucky Block"
+filename = "lucky-block-forge-1.20.2-13.0.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "b4c7bf6b2636d801c7148eb4ca4d3fd6d944fa9a"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 4842581
+project-id = 576825
