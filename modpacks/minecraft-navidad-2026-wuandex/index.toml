@@ -2,5 +2,5 @@ hash-format = "sha256"
 
 [[files]]
 file = "mods/lucky-block.pw.toml"
-hash = "11d8fd3026015c4228c4557179f21b5060fe788a2647c6f0918fe822dbc76b52"
+hash = "f01c511be668eeecbbcb2d2046756f1ddba66c1fdff1b7faf5961d8a0f2ad850"
 metafile = true

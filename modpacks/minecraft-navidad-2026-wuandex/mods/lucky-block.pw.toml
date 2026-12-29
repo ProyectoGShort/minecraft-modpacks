@@ -1,13 +1,11 @@
+# Lucky Block from CurseForge (https://www.curseforge.com/minecraft/mc-mods/lucky-block/files/4842581,
+# project 576825 / file 4842581). The author disabled API downloads, so this is declared as a direct
+# download from the CurseForge CDN (mediafilez.forgecdn.net) with a pinned hash.
 name = "Lucky Block"
 filename = "lucky-block-forge-1.20.2-13.0.jar"
 side = "both"
 
 [download]
-hash-format = "sha1"
-hash = "b4c7bf6b2636d801c7148eb4ca4d3fd6d944fa9a"
-mode = "metadata:curseforge"
-
-[update]
-[update.curseforge]
-file-id = 4842581
-project-id = 576825
+url = "https://mediafilez.forgecdn.net/files/4842/581/lucky-block-forge-1.20.2-13.0.jar"
+hash-format = "sha256"
+hash = "f065ca9118ec1eb9823efa0498c769b5d8240e8e44eacc215a026c633c9aa661"
